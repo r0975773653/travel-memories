@@ -16,7 +16,7 @@ button:disabled{opacity:.6}#m{min-height:22px;margin-top:12px;font-size:14px;col
 <button id="b">打開</button><div id="m" role="status"></div></form></div>
 <script>
 (function(){
-var SALT='p4Fz0Gxk21WfB/M5ccsuyA==',f=document.getElementById('f'),m=document.getElementById('m'),b=document.getElementById('b'),pw=document.getElementById('pw');
+var SALT='lDTkUL/0eu1q7Ml26j5G7Q==',f=document.getElementById('f'),m=document.getElementById('m'),b=document.getElementById('b'),pw=document.getElementById('pw');
 function b64(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
 async function dec(key,buf){var u=new Uint8Array(buf);return crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},key,u.slice(12))}
 async function open(p){
