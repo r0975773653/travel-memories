@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><title>旅遊</title>
+<style>
+html,body{margin:0;height:100%;background:#0b1220;color:#e6edf7;font:16px/1.5 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif}
+.g{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:radial-gradient(ellipse at 50% 30%,#16305a 0,#0b1220 70%)}
+form{width:100%;max-width:320px;text-align:center}
+.o{width:72px;height:72px;margin:0 auto 18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f0b429 55%,#8a5a00);box-shadow:0 0 30px #f0b42988}
+h1{font-size:22px;margin:0 0 6px}p{margin:0 0 20px;color:#9fb0c8;font-size:14px}
+input{width:100%;box-sizing:border-box;font-size:18px;padding:14px 16px;border-radius:14px;border:1px solid #2a3a55;background:#111b2e;color:#e6edf7;text-align:center;letter-spacing:.15em}
+button{width:100%;margin-top:12px;font-size:16px;font-weight:600;padding:14px;border:0;border-radius:14px;background:#2ee6c9;color:#06201c;cursor:pointer}
+button:disabled{opacity:.6}#m{min-height:22px;margin-top:12px;font-size:14px;color:#ffb4a8}
+</style></head><body>
+<div class="g"><form id="f"><div class="o"></div><h1>旅遊回憶</h1><p>請輸入密碼</p>
+<input id="pw" type="password" autocomplete="current-password" autofocus aria-label="密碼">
+<button id="b">打開</button><div id="m" role="status"></div></form></div>
+<script>
+(function(){
+var SALT='vkN+my9aHyXHy0EMghYpnA==',f=document.getElementById('f'),m=document.getElementById('m'),b=document.getElementById('b'),pw=document.getElementById('pw');
+function b64(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
+async function dec(key,buf){var u=new Uint8Array(buf);return crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},key,u.slice(12))}
+async function open(p){
+  b.disabled=true;m.style.color='#9fb0c8';m.textContent='解鎖中…';
+  try{
+    var base=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']);
+    var key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(SALT),iterations:310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    var d=await (await fetch('d.bin',{cache:'no-cache'})).arrayBuffer(),j;
+    try{j=JSON.parse(new TextDecoder().decode(await dec(key,d)))}catch(e){throw new Error('pw')}
+    try{localStorage.setItem('tp',p)}catch(e){}
+    var ks=Object.keys(j.photos),n=0,img={};m.textContent='載入照片 0 / '+ks.length;
+    await Promise.all(ks.map(async function(k){try{var r=await fetch(j.photos[k]);img[k]=URL.createObjectURL(new Blob([await dec(key,await r.arrayBuffer())],{type:'image/jpeg'}))}catch(e){}m.textContent='載入照片 '+(++n)+' / '+ks.length}));
+    window.__IMG=img;document.open();document.write(j.html);document.close();
+  }catch(e){b.disabled=false;m.style.color='#ffb4a8';m.textContent=e.message==='pw'?'密碼不對，再試一次':'載入失敗，請重新整理';try{localStorage.removeItem('tp')}catch(x){}}
+}
+f.addEventListener('submit',function(e){e.preventDefault();if(pw.value.trim())open(pw.value.trim())});
+try{var s=localStorage.getItem('tp');if(s){pw.value=s;open(s)}}catch(e){}
+})();
+</script></body></html>
